@@ -3,7 +3,7 @@
  * Plugin Name: DigitalXperts Analytics
  * Plugin URI: https://licz.aixperts.pl/
  * Description: Połącz WordPress lub WooCommerce z panelem Licz. Sprawdzaj ruch, ścieżki zakupowe i odpowiedzi na ankiety po uzyskaniu zgody.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Dariusz Trachimowicz
@@ -14,7 +14,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'AXLICZ_VERSION', '0.3.0' );
+define( 'AXLICZ_VERSION', '0.3.1' );
 define( 'AXLICZ_FILE', __FILE__ );
 require_once __DIR__ . '/updates.php';
 if ( is_admin() ) {

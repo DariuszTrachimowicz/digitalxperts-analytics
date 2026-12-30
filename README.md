@@ -1,4 +1,6 @@
-# DigitalXperts Analytics 0.3.0
+# DigitalXperts Analytics 0.3.1
+
+Kafelki kokpitu otwierają wybraną sekcję Licz dla domeny witryny. Adres zawiera parametry wp i view. Po zalogowaniu pozostajesz w wybranym widoku. Wymaga panelu Licz od wersji 0.9.15.
 
 1. W Licz wybierz Projekty, zaznacz WordPress / WooCommerce i wpisz dokładny adres HTTPS witryny bez ścieżki i ukośnika. Domena z www to osobne źródło. Użyj domeny po przekierowaniach. Nie dodawaj wtyczki obok działającego już skryptu Licz.
 2. Pobierz ZIP z zakładki Instalacja. W WordPressie zainstaluj i włącz wtyczkę. W menu DigitalXperts Analytics → Ustawienia wklej publiczny klucz wp_… i wybierz obsługę zgody. Nie wprowadzaj hasła ani klucza API.

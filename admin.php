@@ -8,7 +8,7 @@ function axlicz_admin_url( $page = 'digitalxperts-analytics' ) {
 function axlicz_panel( $view ) {
     $host = wp_parse_url( home_url(), PHP_URL_HOST );
     $port = wp_parse_url( home_url(), PHP_URL_PORT );
-    return 'https://licz.aixperts.pl/#wp=' . rawurlencode( $host . ( $port ? ':' . $port : '' ) ) . '&view=' . $view;
+    return 'https://licz.aixperts.pl/?wp=' . rawurlencode( $host . ( $port ? ':' . $port : '' ) ) . '&view=' . rawurlencode( $view );
 }
 
 add_action( 'admin_menu', static function () {

@@ -23,7 +23,7 @@ return array(
     <p>Wycofanie zgody zatrzymuje wysyłkę. Usunięcie wtyczki usuwa ustawienia lokalne. Wcześniejsze dane w Licz pozostają do końca retencji projektu.</p>
     <p>Przy sprawdzaniu aktualizacji serwer WordPressa kontaktuje się z api.github.com, a przy pobieraniu ZIP z GitHubem. GitHub otrzymuje adres IP serwera. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">Prywatność GitHuba</a>.</p>',
     'screenshots' => '<h3>Kokpit DigitalXperts Analytics</h3><p>Przykładowa witryna WordPress. Wybierz ustawienia pomiaru lub przejdź do wybranej sekcji Licz.</p><img width="520" style="max-width:100%;height:auto" alt="Kokpit z ustawieniami zgody i skrótami do analiz" src="' . esc_url( plugins_url( 'assets/dashboard.png', AXLICZ_FILE ) ) . '">',
-    'changelog' => '<h3>0.3.0</h3><p>DigitalXperts Analytics. Nowy kokpit, widżet pulpitu, diagnostyka, grafiki i sprawdzanie wydań GitHub z weryfikacją SHA-256. Dotychczasowy klucz i wybór banera zostają zachowane.</p>
+    'changelog' => '<h3>0.3.1</h3><p>Odnośniki z kokpitu, widżetu i diagnostyki otwierają właściwy projekt oraz widok po zalogowaniu i odświeżeniu strony.</p><h3>0.3.0</h3><p>DigitalXperts Analytics. Nowy kokpit, widżet pulpitu, diagnostyka, grafiki i sprawdzanie wydań GitHub z weryfikacją SHA-256. Dotychczasowy klucz i wybór banera zostają zachowane.</p>
     <h3>0.2.2</h3><p>Ankiety z własnym pytaniem, progami czasu i liczby stron oraz świadomym pominięciem.</p>
     <h3>Licencje</h3><p>DigitalXperts Analytics – GPL-3.0-or-later. Biblioteka rrweb – MIT. Autor wtyczki <a href="https://d-x.pl/">Dariusz Trachimowicz</a>.</p>',
 );
