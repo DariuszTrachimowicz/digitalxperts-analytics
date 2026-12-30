@@ -1,4 +1,12 @@
-# DigitalXperts Analytics 0.4.0
+# DigitalXperts Analytics 0.5.0
+
+## Skuteczność treści
+
+W Ustawieniach pomiaru podaj domenę sklepu i włącz rozszerzony pomiar dopiero po aktualizacji opisu oraz odnowieniu zgód w swoim banerze. Domyślnie rozszerzenie jest wyłączone. Własny baner Licz ponownie zapyta o zgodę. Po zgodzie przekażemy numer publicznego wpisu, próg przewinięcia treści, rodzaj widocznego lub klikniętego elementu, flagę kliknięcia do sklepu oraz sygnały serii kliknięć i błędów skryptu. Bez adresów docelowych, treści błędów i nazw produktów. Możesz oznaczyć elementy atrybutem data-axa-kind o wartości image, product, banner, button lub link, a link sklepu atrybutem data-axa-shop.
+
+Porównanie 7, 30 lub 90 dni obejmuje dziś. Tygodniowy raport i alerty dotyczą siedmiu zakończonych dni. Anonimowe sumy dzienne do porównań są dostępne do 180 dni. Dla rankingu i widoczności obowiązuje krótszy z wybranego okresu oraz czasu przechowywania sesji. Tytuły pochodzą z WordPressa. Liczymy odsłony z danym działaniem, niezależnie od liczby powtórzeń. Kliknięcie odnośnika nie potwierdza zakupu.
+
+W rankingu rozwiń wpis i otwórz mapę. Przybliżone obszary dotyczą bieżącej klasy urządzenia i wersji układu, ostatnich 7 dni i osobnych zgód na mapy. Po przebudowie zmień numer układu w Licz. Administrator może otworzyć Analityka Codex w Licz. Po włączeniu GPT i harmonogramu raport pokazuje ostatnią zaplanowaną odpowiedź z 8 dni, bez prywatnych rozmów.
 
 ## Podgląd statystyk w WordPressie
 
@@ -6,7 +14,7 @@ Administrator z uprawnieniem manage_options może zobaczyć liczbę sesji, odsł
 
 ## Instalacja
 
-Kafelki kokpitu otwierają wybraną sekcję Licz dla domeny witryny. Adres zawiera parametry wp i view. Po zalogowaniu pozostajesz w wybranym widoku. Wymaga panelu Licz od wersji 0.9.16.
+Kafelki kokpitu otwierają wybraną sekcję Licz dla domeny witryny. Adres zawiera parametry wp i view. Po zalogowaniu pozostajesz w wybranym widoku. Wymaga panelu Licz od wersji 0.9.17.
 
 1. W Licz wybierz Projekty, zaznacz WordPress / WooCommerce i wpisz dokładny adres HTTPS witryny bez ścieżki i ukośnika. Domena z www to osobne źródło. Użyj domeny po przekierowaniach. Nie dodawaj wtyczki obok działającego już skryptu Licz.
 2. Pobierz ZIP z zakładki Instalacja. W WordPressie zainstaluj i włącz wtyczkę. W menu DigitalXperts Analytics → Ustawienia wklej publiczny klucz wp_… i wybierz obsługę zgody. Nie wprowadzaj hasła ani klucza API.

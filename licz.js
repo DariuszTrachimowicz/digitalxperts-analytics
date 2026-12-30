@@ -4,7 +4,7 @@
   if (!c || window.axLiczLoaded || !window.crypto?.randomUUID) return
   window.axLiczLoaded = true
   const prefix = 'axlicz:' + c.key
-  const decision = prefix + ':consent'
+  const decision = prefix + (c.insights ? ':consent-v2' : ':consent')
   const read = (key, local = false) => {
     try { return JSON.parse((local ? localStorage : sessionStorage).getItem(key)) } catch { return null }
   }
@@ -277,12 +277,81 @@
     document.head.append(lib)
     signal.addEventListener('abort',() => lib.remove())
   }
+  const insights = c.insights && ['home','blog','product','shop','other'].includes(c.page)
+  function measure(signal) {
+    const opts = {signal, passive:true}
+    const article = c.post && document.querySelector('.entry-content,.wp-block-post-content,main article,article')
+    const seen = new Set()
+    let last = 0, failed = false
+    function depth() {
+      if (!article || document.hidden) return
+      const box = article.getBoundingClientRect()
+      if (box.height < 1 || box.bottom < 0 || box.top >= innerHeight) return
+      const reached = Math.min(100, Math.floor(100 * (innerHeight - box.top) / box.height))
+      const step = Math.floor(reached / 25) * 25
+      if (step > last) { last = step; emit('wp_read',{depth:step}) }
+    }
+    const selector = 'a[href],button,[data-axa-kind],[data-product-sku],img'
+    function describe(node) {
+      if (!node || node.closest(blocked)) return
+      const link = node.closest('a[href]')
+      const marked = node.closest('[data-axa-kind]')?.dataset.axaKind
+      const kind = ['banner','product','button','image','link'].includes(marked) ? marked :
+        node.closest('[data-product-sku],.product,.wc-block-grid__product') ? 'product' :
+        node.closest('.banner,[role=banner] a img') ? 'banner' :
+        node.closest('button,.button,.wp-block-button') ? 'button' :
+        node.matches('img') || link?.querySelector('img') ? 'image' : 'link'
+      const shop = !!link && /^https?:$/.test(link.protocol) && (link.hasAttribute('data-axa-shop') ||
+        (!!c.shop && link.hostname !== location.hostname && link.hostname.replace(/^www[.]/,'') === c.shop.replace(/^www[.]/,'')))
+      return {kind,shop}
+    }
+    function visible(item) {
+      const key = item.kind + item.shop
+      if (!seen.has(key)) { seen.add(key); emit('wp_seen',item) }
+    }
+    if (window.IntersectionObserver) {
+      const observer = new IntersectionObserver(entries => {
+        if (signal.aborted || document.hidden) return
+        for (const entry of entries) if (entry.isIntersecting && entry.intersectionRatio > 0) {
+          const item = describe(entry.target)
+          if (item) visible(item)
+          observer.unobserve(entry.target)
+        }
+      })
+      for (const el of document.querySelectorAll(selector)) if (!el.closest(blocked)) observer.observe(el)
+      signal.addEventListener('abort', () => observer.disconnect())
+    }
+    let clicks = []
+    function hit(e) {
+      if (e.type==='auxclick' && e.button!==1 || e.target.closest?.(blocked)) return
+      const item = describe(e.target.closest?.(selector))
+      if (item) {
+        visible(item)
+        emit('wp_hit',item)
+        const now = performance.now()
+        clicks = clicks.filter(p => now-p.t<=2000 && Math.hypot(p.x-e.clientX,p.y-e.clientY)<=40)
+        clicks.push({t:now,x:e.clientX,y:e.clientY})
+        if (clicks.length===3) { emit('wp_burst'); clicks=[] }
+      }
+    }
+    document.addEventListener('click',hit,opts)
+    document.addEventListener('auxclick',hit,opts)
+    window.addEventListener('error',() => {
+      if (!failed) { failed=true; emit('wp_fault') }
+    },opts)
+    if (article) {
+      for (const type of ['scroll','resize','load']) window.addEventListener(type,depth,opts)
+      document.addEventListener('visibilitychange',depth,opts)
+      depth()
+    }
+  }
   async function emit(name, props = {}, mapSignal) {
     if (!controller) return
     if (!allowed()) return stop()
     const now = Date.now()
     const events = []
     function add(type, properties = {}, key = id()) {
+      if (insights && type==='page_view') properties={post:c.post || 0}
       events.push({name:type, event_id:key, session_id:session.sid, view_id:view, seq:++seq,
         occurred_at:new Date(now).toISOString(), page_key:c.page, properties,
         device:innerWidth < 600 ? 'mobile' : innerWidth < 1024 ? 'tablet' : 'desktop'})
@@ -308,13 +377,16 @@
       if (first && c.paid) add('wp_paid', {}, c.paid)
     }
     const signal=mapSignal || controller.signal
-    const res=await transmit(c.endpoint,signal,{schema_version:7,tracker_version:'0.2.2',
+    const res=await transmit(c.endpoint,signal,{schema_version:insights?8:7,tracker_version:insights?'0.5.0':'0.2.2',
       consent:mapSignal?'wp-map-v1':'wp-statistics-v1',project_key:c.key,events})
     if (signal.aborted) return
     if (res?.status===403 && !mapSignal) return stop()
     if (res?.ok && name==='page_view') {
       const result=await res.json().catch(() => null)
-      if (!signal.aborted && view===events[0].view_id) modules(result?.modules,signal)
+      if (!signal.aborted && view===events[0].view_id) {
+        if (insights && result?.modules) measure(signal)
+        modules(result?.modules,signal)
+      }
     }
   }
   function start(yes) {
@@ -380,6 +452,7 @@
   box.id = 'axlicz-choice'
   box.setAttribute('aria-label','Statystyki Licz')
   box.innerHTML = '<div><strong>Statystyki odwiedzin</strong><p>Za Twoją zgodą Licz (DigitalXperts Analytics) zapisze typ strony, urządzenie i wybrane działania' +
+    (c.insights ? ', numer wpisu, przewijanie, widoczność i kliknięcia elementów, przejścia do sklepu oraz wystąpienie błędu skryptu' : '') +
     (c.woo ? ', w tym etapy zakupów' : '') +
     '. Używamy identyfikatora sesji w tej karcie. Wybór zapamiętamy na 30 dni. Zgodę możesz wycofać w każdej chwili.</p>' +
     '<button type="button" value="no">Odmawiam</button><button type="button" value="yes">Zgadzam się</button><button type="button" value="withdraw">Wycofaj zgodę</button></div>' +

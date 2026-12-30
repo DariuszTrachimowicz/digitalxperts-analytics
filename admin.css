@@ -43,3 +43,13 @@
 .axweek th:first-child{text-align:left}
 @media(max-width:980px){.axpair b{display:none}.axweek dl{gap:5px}.axweek dl div{padding:10px 6px}.axweek dd{font-size:20px}.axplot,.axweek dl,.axweek table{font-size:12px}.axplot{gap:2px}.axweek :is(td,th){padding:6px 1px}}
 @media(max-width:400px){.axweek dl{grid-template-columns:1fr}.axweek dl div{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}.axweek dd{margin:0}.axplot{font-size:11px}}
+
+.axinsights{overflow-wrap:anywhere;scroll-margin-top:58px}
+.axinsights h2:not(:first-child){margin-top:24px}
+.axinsights table th:first-child{width:31%}
+.axinsights nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.axinsights details{border-top:1px solid #d5dee9;padding:7px 0}
+.axinsights summary small{display:block;color:#385471;font-weight:400;font-size:13px;margin:6px 0 0 16px}
+.axdepth{display:grid;grid-template-columns:42px minmax(0,1fr) max-content;gap:8px;align-items:center;margin:14px 0;max-width:560px}
+.axdepth meter{width:100%;height:18px}
+.axinsights .axalert{padding:10px 14px;border-left:4px solid #b66a03;background:#fff5da;color:#593700}

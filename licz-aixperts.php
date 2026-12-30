@@ -3,7 +3,7 @@
  * Plugin Name: DigitalXperts Analytics
  * Plugin URI: https://licz.aixperts.pl/
  * Description: Połącz WordPress lub WooCommerce z panelem Licz. Sprawdzaj ruch, ścieżki zakupowe i odpowiedzi na ankiety po uzyskaniu zgody.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: Dariusz Trachimowicz
@@ -14,7 +14,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'AXLICZ_VERSION', '0.4.0' );
+define( 'AXLICZ_VERSION', '0.5.0' );
 define( 'AXLICZ_FILE', __FILE__ );
 require_once __DIR__ . '/updates.php';
 if ( is_admin() ) {
@@ -35,7 +35,12 @@ function axlicz_validate( $input ) {
         add_settings_error( 'axlicz', 'key', 'Niepoprawny klucz projektu WordPress. Pomiar wyłączony.' );
         return array( 'key' => '', 'mode' => 'off' );
     }
-    return array( 'key' => $key, 'mode' => $mode );
+    $shop = is_string( $input['shop'] ?? null ) ? strtolower( trim( $input['shop'] ) ) : '';
+    if ( $shop && ( ! filter_var( $shop, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) || false === strpos( $shop, '.' ) ) ) {
+        add_settings_error( 'axlicz', 'shop', 'Podaj samą domenę sklepu bez https:// i ścieżki. Zachowano poprzednie ustawienia.' );
+        return get_option( 'axlicz', array() );
+    }
+    return array( 'key' => $key, 'mode' => $mode, 'shop' => $shop, 'insights' => ! empty( $input['insights'] ) );
 }
 
 add_action( 'admin_init', static function () {
@@ -84,6 +89,8 @@ add_action( 'wp_enqueue_scripts', static function () {
     }
     $data = array(
         'key' => $cfg['key'], 'mode' => $cfg['mode'], 'page' => $page, 'endpoint' => $endpoint,
+        'insights' => ! empty( $cfg['insights'] ), 'shop' => $cfg['shop'] ?? '',
+        'post' => is_singular( 'post' ) && 'publish' === get_post_status( get_queried_object_id() ) && ! post_password_required() ? get_queried_object_id() : 0,
         'recorder' => plugins_url( 'record.min.js', __FILE__ ),
         'woo' => $woo, 'added' => $woo && did_action( 'woocommerce_add_to_cart' ) > 0, 'paid' => $paid,
         'privacy' => esc_url_raw( get_privacy_policy_url() ),
@@ -91,4 +98,31 @@ add_action( 'wp_enqueue_scripts', static function () {
     wp_enqueue_style( 'axlicz', plugins_url( 'banner.css', __FILE__ ), array(), AXLICZ_VERSION );
     wp_enqueue_script( 'axlicz', plugins_url( 'licz.js', __FILE__ ), array(), AXLICZ_VERSION, true );
     wp_add_inline_script( 'axlicz', 'window.axLiczConfig=' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+} );
+
+// The fragment opens a read-only overlay. Public page HTML never contains measurements.
+add_action( 'wp_enqueue_scripts', static function () {
+    if ( ! is_singular( 'post' ) || ! current_user_can( 'manage_options' ) || is_preview() ) return;
+    wp_enqueue_script( 'axlicz-map', plugins_url( 'map.js', __FILE__ ), array(), AXLICZ_VERSION, true );
+    wp_localize_script( 'axlicz-map', 'axLiczMap', array(
+        'endpoint' => admin_url( 'admin-ajax.php' ), 'post' => get_queried_object_id(),
+        'nonce' => wp_create_nonce( 'axlicz_heat' ),
+    ) );
+} );
+
+add_action( 'wp_ajax_axlicz_heat', static function () {
+    if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( null, 403 );
+    check_ajax_referer( 'axlicz_heat' );
+    $id = absint( $_POST['post'] ?? 0 );
+    $device = $_POST['device'] ?? '';
+    if ( ! $id || 'post' !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) || post_password_required( $id ) ||
+        ! in_array( $device, array( 'desktop', 'tablet', 'mobile' ), true ) ) wp_send_json_error( null, 400 );
+    require_once __DIR__ . '/report.php';
+    $cfg = get_option( 'axlicz' );
+    $secret = defined( 'AXLICZ_REPORT_KEY' ) ? AXLICZ_REPORT_KEY : get_option( 'axlicz_report_key', '' );
+    if ( ! $secret || empty( $cfg['key'] ) ) wp_send_json_error( null, 403 );
+    $result = axlicz_summary( $cfg['key'], $secret, untrailingslashit( home_url() ),
+        array( 'X-Licz-Map' => (string) $id, 'X-Licz-Device' => $device ) );
+    if ( ! is_array( $result['points'] ?? null ) ) wp_send_json_error( null, 503 );
+    wp_send_json_success( array_slice( $result['points'], 0, 300 ) );
 } );
