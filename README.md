@@ -1,6 +1,12 @@
-# DigitalXperts Analytics 0.3.1
+# DigitalXperts Analytics 0.4.0
 
-Kafelki kokpitu otwierają wybraną sekcję Licz dla domeny witryny. Adres zawiera parametry wp i view. Po zalogowaniu pozostajesz w wybranym widoku. Wymaga panelu Licz od wersji 0.9.15.
+## Podgląd statystyk w WordPressie
+
+Administrator z uprawnieniem manage_options może zobaczyć liczbę sesji, odsłon i zdarzeń oraz wykres i tabelę z ostatnich 7 dni w strefie projektu. Dostęp do raportów jest opcjonalny. Administrator Licz nadaje osobny klucz odczytu dla domeny i projektu. Umieść go po stronie serwera jako stałą AXLICZ_REPORT_KEY w wp-config.php lub opcję axlicz_report_key bez automatycznego ładowania. Nie wstawiaj go do kodu strony ani pola klucza pomiarowego. Raport nie zawiera identyfikatorów odwiedzających. Pamięć podręczna wygasa po maksymalnie 5 minutach. Każda zmiana domeny lub klucza projektu wymaga ponownego połączenia raportów.
+
+## Instalacja
+
+Kafelki kokpitu otwierają wybraną sekcję Licz dla domeny witryny. Adres zawiera parametry wp i view. Po zalogowaniu pozostajesz w wybranym widoku. Wymaga panelu Licz od wersji 0.9.16.
 
 1. W Licz wybierz Projekty, zaznacz WordPress / WooCommerce i wpisz dokładny adres HTTPS witryny bez ścieżki i ukośnika. Domena z www to osobne źródło. Użyj domeny po przekierowaniach. Nie dodawaj wtyczki obok działającego już skryptu Licz.
 2. Pobierz ZIP z zakładki Instalacja. W WordPressie zainstaluj i włącz wtyczkę. W menu DigitalXperts Analytics → Ustawienia wklej publiczny klucz wp_… i wybierz obsługę zgody. Nie wprowadzaj hasła ani klucza API.

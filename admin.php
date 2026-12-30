@@ -106,6 +106,7 @@ function axlicz_admin() {
                 <h2><?php echo esc_html( $state ); ?></h2><p><?php echo esc_html( $hint ); ?></p></div>
                 <a href="<?php echo esc_url( axlicz_admin_url( 'axlicz' ) ); ?>">Ustawienia pomiaru →</a>
             </section>
+            <?php require_once __DIR__ . '/report.php'; axlicz_report( $cfg ); ?>
             <h2>Obsługa witryny</h2>
             <div class="axcards">
             <?php

@@ -25,3 +25,21 @@
 .axdash input[type=text]{max-width:100%}
 .axdash fieldset{margin-top:22px}
 @media(max-width:500px){.axdash nav{gap:11px;font-size:13px}.axdash section,.axdash .axstate{padding:15px}.axcards a{gap:10px;padding:13px}}
+
+.axweek dl,.axplot{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.axweek dl div{background:#f2f6fc;padding:14px;border-radius:8px}
+.axweek dd{font-weight:650;font-size:26px;margin:6px 0 0;color:#102b50;line-height:1.2}
+.axlegend{display:flex;gap:18px;margin:18px 0 0}
+.axlegend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.axplot{grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px;padding-top:24px;margin-bottom:16px;font-variant-numeric:tabular-nums}
+.axpair{height:112px;display:flex;align-items:end;justify-content:center;gap:3px;border-bottom:1px solid #ccd8e7;margin-bottom:6px;background:linear-gradient(to top,#eef3fb 1px,transparent 1px) 0 0/100% 25%}
+.axpair div{width:36%;max-width:40px;position:relative;border-radius:4px 4px 0 0}
+.axlegend span:first-child:before,.axpair div:first-child{background:#195eb4}
+.axlegend span:last-child:before,.axpair div:last-child{background:#008276}
+.axpair b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px}
+.axweek summary{cursor:pointer;color:#075eb7;font-weight:600;padding:6px 0}
+.axweek table{border-collapse:collapse;width:100%;max-width:720px;table-layout:fixed;text-align:right}
+.axweek :is(td,th){border-bottom:1px solid #d5dee9;padding:7px 4px}
+.axweek th:first-child{text-align:left}
+@media(max-width:980px){.axpair b{display:none}.axweek dl{gap:5px}.axweek dl div{padding:10px 6px}.axweek dd{font-size:20px}.axplot,.axweek dl,.axweek table{font-size:12px}.axplot{gap:2px}.axweek :is(td,th){padding:6px 1px}}
+@media(max-width:400px){.axweek dl{grid-template-columns:1fr}.axweek dl div{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}.axweek dd{margin:0}.axplot{font-size:11px}}
